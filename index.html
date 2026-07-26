@@ -79,8 +79,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: var(--gold-500);
         }
-
-        /* ===== Login ===== */
         .login-fullscreen {
             display: flex;
             align-items: center;
@@ -192,8 +190,6 @@
             padding: 12px;
             border-radius: var(--radius);
         }
-
-        /* ===== Admin Bar ===== */
         .admin-bar {
             background: rgba(18, 18, 26, 0.95);
             backdrop-filter: blur(30px);
@@ -253,8 +249,6 @@
             align-items: center;
             flex-wrap: wrap;
         }
-
-        /* ===== Buttons ===== */
         .btn {
             padding: clamp(8px, 1.5vw, 12px) clamp(16px, 3vw, 24px);
             border-radius: 50px;
@@ -356,8 +350,6 @@
             width: 100%;
             justify-content: center;
         }
-
-        /* ===== Container ===== */
         .container {
             max-width: 1400px;
             margin: 0 auto;
@@ -399,8 +391,6 @@
             display: block;
             margin-bottom: 20px;
         }
-
-        /* ===== Stats ===== */
         .stats-row {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -467,8 +457,6 @@
                 box-shadow: 0 0 0 16px rgba(245, 158, 11, 0);
             }
         }
-
-        /* ===== Tabs ===== */
         .tabs-container {
             background: var(--bg-card);
             border-radius: var(--radius-xl);
@@ -524,8 +512,6 @@
         .tab-badge.hidden {
             display: none;
         }
-
-        /* ===== Panels ===== */
         .panel {
             display: none;
             animation: fadeSlideIn 0.5s ease;
@@ -569,8 +555,6 @@
             align-items: center;
             gap: 12px;
         }
-
-        /* ===== Orders ===== */
         .orders-list {
             display: flex;
             flex-direction: column;
@@ -860,8 +844,6 @@
             color: #1e40af;
             border: 1px solid rgba(30, 64, 175, 0.3);
         }
-
-        /* ===== Products ===== */
         .products-grid-admin {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1000,8 +982,6 @@
             margin-top: 16px;
             flex-wrap: wrap;
         }
-
-        /* ===== Wallets ===== */
         .wallets-section {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -1041,8 +1021,6 @@
         .wallet-input-group input {
             flex: 1;
         }
-
-        /* ===== Settings Sections ===== */
         .cod-fee-section {
             background: var(--bg-tertiary);
             border-radius: var(--radius-lg);
@@ -1091,8 +1069,6 @@
             color: var(--text-primary);
             font-weight: 700;
         }
-
-        /* ===== Coupon Management ===== */
         .coupons-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -1146,8 +1122,6 @@
             color: var(--text-muted);
             font-size: 12px;
         }
-
-        /* ===== Modals ===== */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -1189,8 +1163,6 @@
             text-align: center;
             margin-bottom: 24px;
         }
-
-        /* ===== Form ===== */
         .form-group {
             margin-bottom: clamp(16px, 2vw, 20px);
         }
@@ -1241,8 +1213,6 @@
             outline: none;
             border-color: var(--gold-500);
         }
-
-        /* ===== Discount ===== */
         .discount-group {
             background: var(--bg-primary);
             border: 1px solid var(--border-color);
@@ -1305,8 +1275,6 @@
             font-weight: 700;
             font-size: 14px;
         }
-
-        /* ===== Upload ===== */
         .upload-area {
             border: 2px dashed var(--border-light);
             border-radius: var(--radius-lg);
@@ -1341,8 +1309,6 @@
         .img-preview.show {
             display: block;
         }
-
-        /* ===== Message Log ===== */
         .message-log {
             background: var(--bg-tertiary);
             border-radius: var(--radius-lg);
@@ -1369,8 +1335,6 @@
         .message-item.failed {
             border-right: 4px solid var(--status-rejected);
         }
-
-        /* ===== Toast ===== */
         .toast-container {
             position: fixed;
             top: clamp(16px, 3vw, 24px);
@@ -1427,8 +1391,6 @@
             background: var(--status-accepted);
             color: white;
         }
-
-        /* ===== Empty State ===== */
         .empty-state {
             text-align: center;
             padding: clamp(60px, 10vw, 80px) clamp(16px, 3vw, 20px);
@@ -1445,15 +1407,11 @@
             margin-bottom: 8px;
             color: var(--text-secondary);
         }
-
-        /* ===== Add Product Grid ===== */
         .add-product-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 24px;
         }
-
-        /* ===== Filter Actions ===== */
         .filter-actions {
             display: flex;
             gap: 8px;
@@ -1464,8 +1422,6 @@
             font-size: 11px;
             padding: 4px 14px;
         }
-
-        /* ===== Responsive ===== */
         @media (max-width: 1024px) {
             .stats-row {
                 grid-template-columns: repeat(3, 1fr);
@@ -1627,7 +1583,6 @@
                 grid-template-columns: repeat(3, 1fr);
             }
         }
-
         .category-select-wrapper {
             position: relative;
         }
@@ -2016,20 +1971,31 @@
 
     <script type="module">
         // ============================================
-        // استيراد Supabase بدلاً من Firebase
+        // استيراد Supabase
         // ============================================
         import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/+esm';
 
         // ============================================
-        // إعدادات Supabase (تم تحديثها بمعلوماتك)
+        // إعدادات Supabase
         // ============================================
         const SUPABASE_URL = 'https://yntxsjbwiraeadsdkwlp.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InludHhzamJ3aXJhZWFkc2Rrd2xwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5OTE4ODUsImV4cCI6MjEwMDU2Nzg4NX0.Rc1vFwPV8HCtZahFp24dz9hZDY4nc71Mb6H-PWEb8yM';
-        const SUPABASE_SERVICE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InludHhzamJ3aXJhZWFkc2Rrd2xwIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4NDk5MTg4NSwiZXhwIjoyMTAwNTY3ODg1fQ.4eIgj0ugCfEQXwHLuMmX3FPrZ5r6OuqvdguOy8vVsPM';
 
         // إنشاء عميل Supabase
         const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
+
+        // ============================================
+        // UID الخاص بالمدير
+        // ============================================
+        const ADMIN_UID = '9b927a8d-368a-4a69-bfe6-d2f20cbde866';
+        const ADMIN_UIDS = [ADMIN_UID];
+
+        // ============================================
+        // دالة التحقق من المدير
+        // ============================================
+        function isAdmin(userId) {
+            return ADMIN_UIDS.includes(userId);
+        }
 
         // ============================================
         // الثوابت والإعدادات
@@ -2063,7 +2029,6 @@
             'visa': { name: 'فيزا كارد', icon: 'fa-cc-visa' }
         };
 
-        const ADMIN_UID = '9b927a8d-368a-4a69-bfe6-d2f20cbde866';
         const STATUS_FLOW = ['pending', 'accepted', 'delivering', 'delivered'];
         const DELETE_AFTER_MINUTES = 5;
 
@@ -2351,12 +2316,7 @@ ${couponLine}
                 try {
                     const { error } = await supabase
                         .from('products')
-                        .update({ 
-                            quantity: supabase.rpc('decrement', { 
-                                row_id: i.productId, 
-                                amount: i.quantity 
-                            })
-                        })
+                        .update({ quantity: supabase.rpc('decrement', { row_id: i.productId, amount: i.quantity }) })
                         .eq('id', i.productId);
                     if (error) ok = false;
                 } catch (e) { ok = false; }
@@ -2395,15 +2355,11 @@ ${couponLine}
 
                 const { error: updateError } = await supabase
                     .from('coupons')
-                    .update({ 
-                        used_count: usedCount + 1,
-                        last_used_at: new Date().toISOString()
-                    })
+                    .update({ used_count: usedCount + 1, last_used_at: new Date().toISOString() })
                     .eq('id', coupon.id);
 
                 if (updateError) throw updateError;
 
-                // التحقق من الوصول للحد الأقصى بعد التحديث
                 const { data: updatedCoupon } = await supabase
                     .from('coupons')
                     .select('*')
@@ -2489,7 +2445,7 @@ ${couponLine}
                     .from('coupons')
                     .select('*')
                     .order('created_at', { ascending: false });
-                
+
                 if (error) throw error;
                 allCoupons = data || [];
                 renderCoupons();
@@ -2587,7 +2543,6 @@ ${couponLine}
             if (!value || value <= 0) { showToast('⚠️ أدخل قيمة الخصم', 'error'); return; }
             if (type === 'percent' && value > 100) { showToast('⚠️ النسبة لا تتجاوز 100%', 'error'); return; }
 
-            // التحقق من عدم تكرار الكود مع كوبون آخر
             const existingCoupon = allCoupons.find(c => c.code === code && c.id !== couponId);
             if (existingCoupon) {
                 showToast('⚠️ هذا الكود مستخدم من قبل', 'error');
@@ -2736,36 +2691,58 @@ ${couponLine}
         }
 
         window.loginAdmin = async () => {
-            const e = document.getElementById('loginEmail')?.value.trim(),
-                p = document.getElementById('loginPassword')?.value,
-                er = document.getElementById('loginError'),
-                b = document.getElementById('loginBtn');
+            const e = document.getElementById('loginEmail')?.value.trim();
+            const p = document.getElementById('loginPassword')?.value;
+            const er = document.getElementById('loginError');
+            const b = document.getElementById('loginBtn');
+
             if (!e || !p) {
-                if (er) { er.textContent = '❌ يرجى إدخال البريد وكلمة المرور';
-                    er.style.display = 'block'; }
+                if (er) {
+                    er.textContent = '❌ يرجى إدخال البريد وكلمة المرور';
+                    er.style.display = 'block';
+                }
                 return;
             }
-            if (b) { b.disabled = true;
-                b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الدخول...'; }
+
+            if (b) {
+                b.disabled = true;
+                b.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الدخول...';
+            }
+
             try {
                 const { data, error } = await supabase.auth.signInWithPassword({
                     email: e,
                     password: p
                 });
+
                 if (error) throw error;
-                if (data.user.id !== ADMIN_UID) {
+
+                if (!isAdmin(data.user.id)) {
                     await supabase.auth.signOut();
-                    throw new Error('غير مصرح');
+                    throw new Error('غير مصرح: هذا المستخدم ليس مديراً');
                 }
+
                 currentUser = data.user;
-                showToast('✅ تم تسجيل الدخول');
+                showToast('✅ تم تسجيل الدخول بنجاح');
                 showAdmin();
+
             } catch (ex) {
-                if (er) { er.textContent = '❌ ' + (ex.message === 'غير مصرح' ? ex.message : 'فشل تسجيل الدخول');
-                    er.style.display = 'block'; }
+                if (er) {
+                    let msg = ex.message;
+                    if (msg === 'Invalid login credentials') {
+                        msg = 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+                    } else if (msg === 'غير مصرح: هذا المستخدم ليس مديراً') {
+                        msg = '❌ هذا المستخدم ليس مديراً مسموحاً له';
+                    }
+                    er.textContent = '❌ ' + msg;
+                    er.style.display = 'block';
+                }
+                console.error('Login error:', ex);
             } finally {
-                if (b) { b.disabled = false;
-                    b.innerHTML = '<i class="fa-solid fa-lock"></i> تسجيل الدخول'; }
+                if (b) {
+                    b.disabled = false;
+                    b.innerHTML = '<i class="fa-solid fa-lock"></i> تسجيل الدخول';
+                }
             }
         };
 
@@ -2778,16 +2755,26 @@ ${couponLine}
             }
         };
 
-        // التحقق من حالة المستخدم
         supabase.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_IN' && session?.user) {
                 currentUser = session.user;
-                if (session.user.id === ADMIN_UID) {
+                if (isAdmin(session.user.id)) {
                     showAdmin();
+                } else {
+                    showToast('⚠️ هذا المستخدم ليس مديراً', 'error');
+                    supabase.auth.signOut();
+                    showLogin();
                 }
             } else if (event === 'SIGNED_OUT') {
                 currentUser = null;
                 showLogin();
+            }
+        });
+
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session?.user && isAdmin(session.user.id)) {
+                currentUser = session.user;
+                showAdmin();
             }
         });
 
@@ -2848,12 +2835,10 @@ ${couponLine}
                 updateStats();
                 renderProducts();
                 updateAnalyticsCache(); });
-            
-            // الاستماع للتغييرات في الوقت الفعلي
+
             supabaseChannel = supabase
                 .channel('products-changes')
-                .on('postgres_changes', 
-                    { event: '*', schema: 'public', table: 'products' },
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'products' },
                     () => {
                         loadProducts().then(p => {
                             allProducts = p;
@@ -3231,14 +3216,11 @@ ${couponLine}
         }
 
         function setupOrders() {
-            // تحميل الطلبات الأولية
             loadOrders();
-            
-            // الاستماع للتغييرات في الوقت الفعلي
+
             supabaseChannel = supabase
                 .channel('orders-changes')
-                .on('postgres_changes', 
-                    { event: '*', schema: 'public', table: 'orders' },
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' },
                     () => {
                         loadOrders();
                     }
@@ -3252,10 +3234,10 @@ ${couponLine}
                     .from('orders')
                     .select('*')
                     .order('created_at', { ascending: false });
-                
+
                 if (error) throw error;
                 const orders = data || [];
-                
+
                 for (const o of orders) {
                     const ws = previousStatuses[o.id];
                     if (ws && ws !== o.status) {
@@ -3512,11 +3494,11 @@ ${couponLine}
             try {
                 const { error } = await supabase
                     .from('orders')
-                    .update({ 
-                        status: 'rejected', 
+                    .update({
+                        status: 'rejected',
                         rejection_reason: reason,
-                        rejection_details: details, 
-                        rejected_at: new Date().toISOString() 
+                        rejection_details: details,
+                        rejected_at: new Date().toISOString()
                     })
                     .eq('id', oid);
                 if (error) throw error;
@@ -3593,8 +3575,8 @@ ${couponLine}
                 const ld = await uploadToCloudinary(f, 'rashfa-logo');
                 const { error } = await supabase
                     .from('settings')
-                    .upsert({ 
-                        key: 'logo', 
+                    .upsert({
+                        key: 'logo',
                         value: { url: ld.url, cloudinary_public_id: ld.public_id },
                         updated_at: new Date().toISOString()
                     }, { onConflict: 'key' });
@@ -3704,18 +3686,12 @@ ${couponLine}
             });
         }
 
-        // ===== التحقق من حالة المستخدم عند التحميل =====
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            if (session?.user && session.user.id === ADMIN_UID) {
-                currentUser = session.user;
-                showAdmin();
-            }
-        });
-
         // ===== Init =====
         window.updateCategoryEmoji();
         window.selectDiscountType('none');
         console.log('✅ لوحة التحكم بروفيشنال جاهزة مع Supabase');
+        console.log('👤 ADMIN_UID:', ADMIN_UID);
+        console.log('🔑 ADMIN_UIDS:', ADMIN_UIDS);
     </script>
 </body>
 </html>
