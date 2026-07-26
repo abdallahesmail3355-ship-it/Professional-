@@ -2051,6 +2051,9 @@
             editCurrentDiscountType = 'none';
         let supabaseChannel = null;
 
+        // ===== متغيرات لتتبع الطلبات الأولى =====
+        let firstOrderTracker = new Set();
+
         // ===== Toast =====
         function showToast(msg, type = 'success') {
             const c = document.getElementById('toastContainer');
@@ -3374,38 +3377,108 @@ ${couponLine}
             }).join('');
         }
 
-        // ===== Order Actions =====
+        // ===== Order Actions - المُصلحة =====
         window.manualAcceptOrder = async (oid) => {
             const o = allOrders.find(x => x.id === oid);
-            if (!o) return;
+            if (!o) {
+                showToast('❌ الطلب غير موجود', 'error');
+                return;
+            }
+            
+            // التحقق من أن الطلب في حالة pending
+            if (o.status !== 'pending') {
+                showToast('⚠️ هذا الطلب ليس في حالة معلق', 'warning');
+                return;
+            }
+            
             try {
+                // تحديث الحالة في Supabase
                 const { error } = await supabase
                     .from('orders')
-                    .update({ status: 'accepted', accepted_at: new Date().toISOString() })
+                    .update({ 
+                        status: 'accepted', 
+                        accepted_at: new Date().toISOString() 
+                    })
                     .eq('id', oid);
+
                 if (error) throw error;
+                
+                // تحديث القائمة المحلية
+                o.status = 'accepted';
+                o.accepted_at = new Date().toISOString();
+                previousStatuses[oid] = 'accepted';
+                
+                // إرسال رسالة واتساب
                 const sent = await sendWhatsApp(o.phone, msgAccept(o), 'قبول يدوي');
-                showToast(sent ? `✅ تم قبول الطلب` : `✅ تم قبول الطلب (فشل واتساب)`, sent ? 'success' : 'warning');
-            } catch (e) { showToast('❌ فشل قبول الطلب', 'error'); }
+                showToast(sent ? `✅ تم قبول الطلب #${(oid || '').slice(-8)}` : `✅ تم قبول الطلب (فشل واتساب)`, sent ? 'success' : 'warning');
+                
+                // تحديث الواجهة
+                renderOrders();
+                updateStats();
+                
+            } catch (e) {
+                console.error('❌ فشل قبول الطلب:', e);
+                showToast('❌ فشل قبول الطلب: ' + e.message, 'error');
+            }
         };
 
         window.advanceStatus = async (oid, ns) => {
             const o = allOrders.find(x => x.id === oid);
-            if (!o) return;
-            const d = { status: ns };
-            if (ns === 'delivered') d.delivered_at = new Date().toISOString();
-            if (ns === 'accepted') d.accepted_at = new Date().toISOString();
+            if (!o) {
+                showToast('❌ الطلب غير موجود', 'error');
+                return;
+            }
+            
+            // التحقق من أن الحالة الحالية تسمح بالتقدم
+            const currentIdx = STATUS_FLOW.indexOf(o.status);
+            const targetIdx = STATUS_FLOW.indexOf(ns);
+            if (currentIdx < 0 || targetIdx < 0 || targetIdx <= currentIdx) {
+                showToast('⚠️ لا يمكن التقدم إلى هذه الحالة', 'warning');
+                return;
+            }
+            
+            // إذا كانت الحالة الحالية pending ولا ننتقل إلى accepted، لا نسمح
+            if (o.status === 'pending' && ns !== 'accepted') {
+                showToast('⚠️ يجب قبول الطلب أولاً', 'warning');
+                return;
+            }
+            
             try {
+                const updateData = { status: ns };
+                if (ns === 'delivered') updateData.delivered_at = new Date().toISOString();
+                if (ns === 'accepted') updateData.accepted_at = new Date().toISOString();
+                
                 const { error } = await supabase
                     .from('orders')
-                    .update(d)
+                    .update(updateData)
                     .eq('id', oid);
+
                 if (error) throw error;
-                if (ns === 'accepted') { await sendWhatsApp(o.phone, msgAccept(o), 'قبول'); } else if (ns ===
-                    'delivering') { await sendWhatsApp(o.phone, msgDelivering(o), 'توصيل'); } else if (ns ===
-                    'delivered') { await sendWhatsApp(o.phone, msgDelivered(o), 'تسليم'); }
-                showToast('✅ تم تحديث الحالة');
-            } catch (e) { showToast('❌ فشل التحديث', 'error'); }
+                
+                // تحديث القائمة المحلية
+                o.status = ns;
+                if (ns === 'delivered') o.delivered_at = new Date().toISOString();
+                if (ns === 'accepted') o.accepted_at = new Date().toISOString();
+                previousStatuses[oid] = ns;
+                
+                // إرسال رسالة واتساب
+                if (ns === 'accepted') {
+                    await sendWhatsApp(o.phone, msgAccept(o), 'قبول');
+                } else if (ns === 'delivering') {
+                    await sendWhatsApp(o.phone, msgDelivering(o), 'توصيل');
+                } else if (ns === 'delivered') {
+                    await deductStock(o);
+                    await sendWhatsApp(o.phone, msgDelivered(o), 'تسليم');
+                }
+                
+                showToast(`✅ تم تحديث حالة الطلب إلى ${labels[ns] || ns}`);
+                renderOrders();
+                updateStats();
+                
+            } catch (e) {
+                console.error('❌ فشل تحديث الحالة:', e);
+                showToast('❌ فشل تحديث الحالة: ' + e.message, 'error');
+            }
         };
 
         window.sendWAtoClient = (oid) => {
@@ -3491,6 +3564,11 @@ ${couponLine}
                 details = document.getElementById('rejectDetails')?.value?.trim();
             if (!oid || !reason) { showToast('⚠️ اختر سبب الرفض', 'error'); return; }
             const o = allOrders.find(x => x.id === oid);
+            if (!o) {
+                showToast('❌ الطلب غير موجود', 'error');
+                return;
+            }
+            
             try {
                 const { error } = await supabase
                     .from('orders')
@@ -3502,13 +3580,23 @@ ${couponLine}
                     })
                     .eq('id', oid);
                 if (error) throw error;
-                if (o) {
-                    const ro = { ...o, status: 'rejected', rejection_reason: reason };
-                    await sendWhatsApp(o.phone, msgRejected(ro), 'رفض');
-                }
+                
+                o.status = 'rejected';
+                o.rejection_reason = reason;
+                o.rejection_details = details;
+                o.rejected_at = new Date().toISOString();
+                previousStatuses[oid] = 'rejected';
+                
+                const ro = { ...o, status: 'rejected', rejection_reason: reason };
+                await sendWhatsApp(o.phone, msgRejected(ro), 'رفض');
+                
                 window.closeRejectModal();
                 showToast('❌ تم رفض الطلب', 'info');
-            } catch (e) { showToast('❌ فشل رفض الطلب', 'error'); }
+                renderOrders();
+                updateStats();
+            } catch (e) { 
+                showToast('❌ فشل رفض الطلب: ' + e.message, 'error');
+            }
         };
 
         // ===== Logo =====
@@ -3685,6 +3773,15 @@ ${couponLine}
                     'prodImageInput')?.click();
             });
         }
+
+        // ===== الحصول على ترجمة الحالات =====
+        const labels = {
+            pending: 'معلق',
+            accepted: 'مقبول',
+            delivering: 'توصيل',
+            delivered: 'مكتمل',
+            rejected: 'مرفوض'
+        };
 
         // ===== Init =====
         window.updateCategoryEmoji();
