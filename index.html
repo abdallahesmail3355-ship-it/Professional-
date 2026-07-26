@@ -1998,12 +1998,66 @@
         }
 
         // ============================================
+        // رفع الصور إلى Supabase Storage (بدلاً من Cloudinary)
+        // ============================================
+        async function uploadToSupabase(file, bucket = 'product-images') {
+            if (!file?.type?.startsWith('image/')) throw new Error('⚠️ ملف غير صالح');
+            if (file.size > 10 * 1024 * 1024) throw new Error('⚠️ حجم الملف كبير جداً (الحد الأقصى 10 ميجابايت)');
+
+            // إنشاء اسم ملف فريد
+            const fileExt = file.name.split('.').pop();
+            const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${fileExt}`;
+            const filePath = `${bucket}/${fileName}`;
+
+            try {
+                // رفع الملف إلى Supabase Storage
+                const { data, error } = await supabase.storage
+                    .from(bucket)
+                    .upload(filePath, file, {
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+
+                if (error) throw error;
+
+                // الحصول على الرابط العام للصورة
+                const { data: urlData } = supabase.storage
+                    .from(bucket)
+                    .getPublicUrl(filePath);
+
+                return { 
+                    url: urlData.publicUrl, 
+                    path: filePath,
+                    bucket: bucket
+                };
+            } catch (e) {
+                console.error('❌ فشل رفع الصورة إلى Supabase:', e);
+                throw new Error('فشل رفع الصورة: ' + e.message);
+            }
+        }
+
+        // ============================================
+        // تحسين روابط الصور من Supabase
+        // ============================================
+        function optimizeImageUrl(u) {
+            if (!u) return '';
+            // يمكن إضافة تحسينات للصور من Supabase
+            return u;
+        }
+
+        function getThumbnailUrl(u, w = 400) {
+            if (!u) return '';
+            // Supabase تدعم resize عبر المعلمات
+            if (u.includes('supabase.co/storage')) {
+                // يمكن إضافة معلمات resize إذا لزم الأمر
+                return u;
+            }
+            return u;
+        }
+
+        // ============================================
         // الثوابت والإعدادات
         // ============================================
-        const CLOUDINARY_CLOUD_NAME = 'dzprjrvu7';
-        const CLOUDINARY_UPLOAD_PRESET = 'rashfa_preset';
-        const CLOUDINARY_API_KEY = '671577839241732';
-        const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
         const CORS_PROXY = 'https://corsproxy.io/?';
 
         const CONVOBEST_CONFIG = {
@@ -2109,30 +2163,6 @@
                 renderMessageLog();
                 showToast('تم مسح السجل'); }
         };
-
-        // ===== Cloudinary Upload =====
-        async function uploadToCloudinary(file, folder = 'rashfa-products') {
-            if (!file?.type?.startsWith('image/')) throw new Error('ملف غير صالح');
-            if (file.size > 10 * 1024 * 1024) throw new Error('حجم كبير');
-            const fd = new FormData();
-            fd.append('file', file);
-            fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-            fd.append('folder', folder);
-            fd.append('api_key', CLOUDINARY_API_KEY);
-            const ctrl = new AbortController();
-            const timeout = setTimeout(() => ctrl.abort(), 120000);
-            try {
-                const r = await fetch(CLOUDINARY_UPLOAD_URL, { method: 'POST', body: fd, signal: ctrl.signal });
-                clearTimeout(timeout);
-                if (!r.ok) throw new Error('فشل الرفع');
-                const d = await r.json();
-                if (d.error) throw new Error(d.error.message);
-                return { url: d.secure_url, public_id: d.public_id };
-            } catch (e) {
-                if (e.name === 'AbortError') throw new Error('انتهت المهلة');
-                throw e;
-            }
-        }
 
         // ===== Utils =====
         function formatTime(s) {
@@ -3660,12 +3690,13 @@ ${couponLine}
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الرفع...';
             try {
-                const ld = await uploadToCloudinary(f, 'rashfa-logo');
+                // استخدام دالة رفع Supabase بدلاً من Cloudinary
+                const ld = await uploadToSupabase(f, 'logo-images');
                 const { error } = await supabase
                     .from('settings')
                     .upsert({
                         key: 'logo',
-                        value: { url: ld.url, cloudinary_public_id: ld.public_id },
+                        value: { url: ld.url, path: ld.path, bucket: ld.bucket },
                         updated_at: new Date().toISOString()
                     }, { onConflict: 'key' });
                 if (error) throw error;
@@ -3694,7 +3725,8 @@ ${couponLine}
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الرفع...';
             try {
-                const id = await uploadToCloudinary(img);
+                // استخدام دالة رفع Supabase بدلاً من Cloudinary
+                const id = await uploadToSupabase(img, 'product-images');
                 const { error } = await supabase
                     .from('products')
                     .insert({
@@ -3706,7 +3738,8 @@ ${couponLine}
                         initial_stock: qty,
                         description: desc,
                         image: id.url,
-                        cloudinary_public_id: id.public_id,
+                        storage_path: id.path,
+                        storage_bucket: id.bucket,
                         discount_type: currentDiscountType,
                         discount_value: dv,
                         created_at: new Date().toISOString()
@@ -3789,6 +3822,7 @@ ${couponLine}
         console.log('✅ لوحة التحكم بروفيشنال جاهزة مع Supabase');
         console.log('👤 ADMIN_UID:', ADMIN_UID);
         console.log('🔑 ADMIN_UIDS:', ADMIN_UIDS);
+        console.log('📦 يتم حفظ الصور في Supabase Storage بدلاً من Cloudinary');
     </script>
 </body>
 </html>
